@@ -1,0 +1,1521 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>竿燈 ～天まで届け！～ ver.5.0</title>
+
+<style>
+:root {
+  --bg: #101b2d;
+  --panel: #192940;
+  --gold: #f2ca73;
+  --text: #f8f3e7;
+  --muted: #b5c3d5;
+  --border: #3c4b60;
+  --red: #ef9292;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, "Yu Gothic", sans-serif;
+}
+#app {
+  width: 100%;
+  max-width: 360px;
+  margin: auto;
+  padding: 12px;
+  min-height: 100dvh;
+}
+h1,h2,h3,p {
+  margin: 8px 0;
+}
+h1 {
+  font-size: 28px;
+  color: var(--gold);
+}
+h2 {
+  font-size: 19px;
+  color: var(--gold);
+}
+h3 {
+  font-size: 15px;
+}
+.center {
+  text-align: center;
+}
+.small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.gold {
+  color: var(--gold);
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 10px 0;
+}
+button {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.primary {
+  background: var(--gold);
+  color: #182238;
+  border-color: var(--gold);
+}
+.danger {
+  color: var(--red);
+}
+.stack {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.row > * {
+  flex: 1;
+  min-width: 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 6px;
+  text-align: center;
+}
+.stat {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 8px 3px;
+}
+.stat strong {
+  display: block;
+  font-size: 24px;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+.scene {
+  background: linear-gradient(#0b1426,#20364f);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.scene svg {
+  display: block;
+  width: 100%;
+}
+.dice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.die {
+  min-height: 150px;
+  padding: 8px 4px;
+}
+.die svg {
+  display: block;
+  width: 54px;
+  height: 54px;
+  margin: 5px auto;
+}
+.safe {
+  color: var(--gold);
+}
+.risk {
+  color: var(--red);
+}
+.combo {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 5px;
+  text-align: center;
+}
+.tech {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.tech.done {
+  background: var(--gold);
+  color: var(--bg);
+  font-weight: bold;
+}
+.selected {
+  border: 2px solid var(--gold);
+  color: var(--gold);
+}
+.record {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.record strong {
+  font-size: 23px;
+  color: var(--gold);
+}
+.record button {
+  width: auto;
+  min-height: 32px;
+  font-size: 12px;
+}
+.recordline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  z-index: 9999;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+.dialog {
+  width: 100%;
+  max-width: 336px;
+  max-height: 85vh;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 16px;
+}
+.history-item {
+  font-size: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+td,th {
+  padding: 7px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+button > span { display:block; }
+#modal { color:var(--text); margin:auto; width:calc(100% - 30px); }
+#modal::backdrop { background:rgba(0,0,0,.75); }
+.history-head { position:sticky; top:-16px; background:var(--panel); padding:8px 0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.history-head button { width:auto; }
+.tech small { display:block; font-size:10px; }
+</style>
+</head>
+
+<body>
+
+<main id="app"></main>
+<dialog id="modal" class="dialog" aria-label="確認画面"></dialog>
+
+<script>
+"use strict";
+
+const app = document.getElementById("app");
+const modal = document.getElementById("modal");
+
+const NAMES = [
+  "", "流し", "肩", "平手", "額", "腰", "継ぎ竹"
+];
+
+// 一期一会：記録は現在のページのメモリだけに保持する。
+const records = { endless: 0, c20: 0, c30: 0, c40: 0 };
+let recordOutcome = "";
+function updateRecord(k,value) {
+  if (value <= records[k]) return "";
+  records[k] = value;
+  return "最高記録更新！";
+}
+function outcomeHTML(message) {
+  return message ? `<p role="status" class="gold">${message}</p>` : "";
+}
+const screenshotNote = '<p class="small center">記録を残したい方は、スクリーンショットで記念に残すことをおすすめします。</p>';
+const memoryNote = '<p class="small center">最高記録はこのページを開いている間のみ保持されます。ページを閉じたり再読み込みしたりすると、記録は消去されます。</p>';
+const ichigoNote = `<div class="panel center"><h3 class="gold">一期一会</h3><p>一度きりの演技、その時だけの記録。</p>${memoryNote}${screenshotNote}<p class="small">その時、その一本の竿燈をお楽しみください。</p></div>`;
+let mode = "endless";
+let limit = 30;
+let challenge = 1;
+let results = [];
+let score = 0;
+let count = 0;
+let height = 0;
+let combo = [];
+let doubleBonus = 0;
+let comboBonus = 0;
+let dice = null;
+let lastDice = null;
+let history = [];
+let status = "";
+let active = false;
+
+
+
+function recordKey() {
+  return mode === "endless"
+    ? "endless" : "c" + limit;
+}
+
+/* 確認画面 */
+
+let previousFocus = null;
+function closeModal() {
+  if (modal.open) modal.close();
+  modal.innerHTML = '';
+  if (previousFocus?.isConnected) previousFocus.focus();
+  previousFocus = null;
+}
+modal.addEventListener('cancel',e=>{ e.preventDefault(); if(modal.dataset.busy!=='1')closeModal(); });
+function showModal(content) {
+  if (modal.open) closeModal();
+  previousFocus = document.activeElement;
+  modal.innerHTML = content;
+  modal.showModal();
+  (modal.querySelector('#resetNo, #returnTitleNo, #historyClose') || modal.querySelector('button'))?.focus();
+}
+
+function goTop() {
+  window.scrollTo(0,0);
+}
+
+/* 観客の描画 */
+
+function drawCrowd() {
+
+  let back = "";
+  let front = "";
+
+  const colors = [
+    "#34475c",
+    "#46536a",
+    "#39465a",
+    "#524651",
+    "#3e5054"
+  ];
+
+  /* 奥の観客23人 */
+
+  for (let i=0; i<23; i++) {
+    const x = 7+i*14;
+    const y = 207+(i*7%13);
+
+    back += `
+      <circle cx="${x}" cy="${y}"
+        r="6"/>
+      <rect x="${x-8}" y="${y+6}"
+        width="16" height="32" rx="7"/>`;
+  }
+
+  /* 手前の観客16人 */
+
+  for (let i=0; i<16; i++) {
+    const x = 8+i*20;
+    const y = 221+(i*11%12);
+    const r = 7+i%3;
+
+    front += `
+      <circle cx="${x}" cy="${y}"
+        r="${r}" fill="#6c6766"/>
+      <path d="
+        M${x-r-4} 256
+        Q${x-r-5} ${y+7} ${x} ${y+7}
+        Q${x+r+5} ${y+7} ${x+r+4} 256Z"
+        fill="${colors[i%5]}"/>`;
+  }
+
+  return `
+    <g fill="#28384e">
+      ${back}
+    </g>
+
+    <g>
+      ${front}
+    </g>
+
+    <!-- 応援する観客 -->
+
+    <g fill="none"
+      stroke-linecap="round"
+      stroke-width="5">
+
+      <path d="M28 240L19 222L22 211"
+        stroke="#46536a"/>
+
+      <path d="M88 241L99 222L96 210"
+        stroke="#39465a"/>
+
+      <path d="M248 241L259 222L256 209"
+        stroke="#524651"/>
+
+      <path d="M288 241L299 223L297 213"
+        stroke="#46536a"/>
+
+    </g>
+
+    <!-- 観客との境界 -->
+
+    <path d="M0 246Q160 253 320 246"
+      fill="none"
+      stroke="#9d9279"
+      stroke-width="1.5"/>
+  `;
+}
+
+/* 竿燈の描画 */
+
+function kantou(h=0, fallen=false) {
+
+  const top = 83-h*17;
+  const bottom = 222;
+  const bend = [0,8,18,32,48][h];
+
+  function xAt(y) {
+    const t = (y-top)/(bottom-top);
+    return 160+4*bend*t*(1-t);
+  }
+
+  let bars = "";
+  let lanterns = "";
+  let joints = "";
+
+  /* 提灯27個 */
+
+  [3,5,5,7,7].forEach((n,j)=>{
+
+    const y = top+3+j*22;
+    const cx = xAt(y);
+    const w = (n-1)*20;
+
+    bars += `
+      <line
+        x1="${cx-w/2-8}"
+        y1="${y}"
+        x2="${cx+w/2+8}"
+        y2="${y}"
+        stroke="#b99a5e"
+        stroke-width="2"/>`;
+
+    for (let i=0; i<n; i++) {
+
+      const x = cx-w/2+i*20;
+
+      lanterns += `
+        <g>
+          <rect x="${x-7.5}" y="${y+2}"
+            width="15" height="17" rx="3"
+            fill="#f4d58b"
+            stroke="#ba8437"
+            stroke-width=".8"/>
+
+          <path d="
+            M${x-6} ${y+7}H${x+6}
+            M${x-6} ${y+13}H${x+6}"
+            stroke="#ce9d50"
+            stroke-width=".6"/>
+
+          <path d="
+            M${x-2} ${y+3}v15
+            M${x+2} ${y+3}v15"
+            stroke="#a87832"
+            stroke-width=".5"/>
+
+          <rect x="${x-4}" y="${y+19}"
+            width="8" height="2"
+            fill="#b78a45"/>
+        </g>`;
+    }
+  });
+
+  /* 継ぎ竹の接続部分 */
+
+  for (let i=0; i<h; i++) {
+
+    const y = 210-i*12;
+
+    joints += `
+      <rect x="${xAt(y)-4}" y="${y}"
+        width="8" height="4" rx="1"
+        fill="#b28b47"/>`;
+  }
+
+  return `
+  <div class="scene">
+  <svg viewBox="0 0 320 280"
+    xmlns="http://www.w3.org/2000/svg"
+    role="img" aria-label="竿燈まつり">
+
+    <!-- 月と星 -->
+
+    <circle cx="275" cy="31" r="13"
+      fill="#e9dcb4"/>
+
+    <g fill="#d9e3f0" opacity=".7">
+      <circle cx="27" cy="29" r="1.2"/>
+      <circle cx="68" cy="15" r="1"/>
+      <circle cx="103" cy="48" r="1.2"/>
+      <circle cx="233" cy="17" r="1"/>
+      <circle cx="297" cy="75" r="1"/>
+    </g>
+
+    <!-- 観客 -->
+
+    ${drawCrowd()}
+
+    <!-- 演技場所 -->
+
+    <path d="M0 252H320V280H0Z"
+      fill="#0b1423"/>
+
+    <path d="M0 252H320"
+      stroke="#536078"/>
+
+    <!-- 竿燈 -->
+
+    <g transform="${fallen
+      ? 'translate(160 222) scale(.65) rotate(55) translate(-160 -222)' : ''}">
+
+      <path d="
+        M160 ${top}
+        Q${160+2*bend} ${(top+222)/2}
+        160 222"
+        fill="none"
+        stroke="#c6a76a"
+        stroke-width="4"
+        stroke-linecap="round"/>
+
+      ${bars}
+      ${lanterns}
+      ${joints}
+
+    </g>
+
+    <!-- 右向きの差し手 -->
+
+    <g stroke-linecap="round"
+      stroke-linejoin="round">
+
+      <path d="M145 238L137 258
+        M151 238L166 258"
+        stroke="#a5b4c5"
+        stroke-width="8"/>
+
+      <path d="M134 259H143
+        M164 259H173"
+        stroke="#e1e5ea"
+        stroke-width="5"/>
+
+      <path d="M137 214L155 213
+        L159 239L134 239Z"
+        fill="#344f72"
+        stroke="#8299b4"/>
+
+      <path d="M139 218L149 229L160 222"
+        fill="none"
+        stroke="#d5ad83"
+        stroke-width="6"/>
+
+      <path d="M153 217L167 228"
+        stroke="#d5ad83"
+        stroke-width="5"/>
+
+      <circle cx="149" cy="204" r="9"
+        fill="#e0b68c"/>
+
+      <path d="M155 202L161 206L155 208"
+        fill="#e0b68c"/>
+
+      <path d="M140 201Q148 190 157 201"
+        fill="#172233"/>
+
+      <path d="M140 201H157"
+        stroke="#eee7d7"
+        stroke-width="3"/>
+
+      <circle cx="154" cy="204" r="1"
+        fill="#182238"/>
+
+      <path d="M137 236H157"
+        stroke="#e4e4dd"
+        stroke-width="3"/>
+
+    </g>
+
+  </svg>
+  </div>`;
+}
+
+/* サイコロの描画 */
+
+function dieSVG(n) {
+
+  const dots = {
+    1: [[30,30]],
+    2: [[16,16],[44,44]],
+    3: [[16,16],[30,30],[44,44]],
+    4: [[16,16],[44,16],[16,44],[44,44]],
+    5: [[16,16],[44,16],[30,30],
+        [16,44],[44,44]],
+    6: [[16,14],[44,14],[16,30],
+        [44,30],[16,46],[44,46]]
+  };
+
+  return `
+    <svg viewBox="0 0 60 60"
+      aria-label="出目${n}">
+
+      <rect x="2" y="2"
+        width="56" height="56"
+        rx="10"
+        fill="#fff9ed"
+        stroke="#c6aa75"
+        stroke-width="2"/>
+
+      ${(dots[n]||[]).map(([x,y])=>`
+        <circle cx="${x}" cy="${y}"
+          r="${n===1?6:4.5}"
+          fill="${n===1
+            ? '#b83e3e' : '#182238'}"/>
+      `).join("")}
+
+    </svg>`;
+}
+
+/* タイトル画面 */
+
+function showTitleScreen() {
+
+  active = false;
+  dice = null;
+  closeModal();
+
+  app.innerHTML = `
+    <div class="center">
+
+      <p class="small">秋田・竿燈まつり</p>
+
+      <h1>竿燈</h1>
+      <h2>～天まで届け！～</h2>
+
+      <p class="small">ver.5.0</p>
+
+    </div>
+
+    ${kantou(2)}
+
+    <div class="stack">
+
+      <button class="primary"
+        onclick="start('endless')">
+        エンドレスモード
+        <span class="small" style="color:#39404d">
+          限界に挑戦
+        </span>
+      </button>
+
+      <button onclick="setup()">
+        演技モード
+        <span class="small">
+          3回の演技で最高得点を競う
+        </span>
+      </button>
+
+      <button onclick="showRecords()">
+        今回の最高記録
+      </button>
+
+      <button onclick="rules()">
+        遊び方
+      </button>
+
+    </div>
+
+    ${ichigoNote}
+    <p class="small center">月兎耳亭</p>`;
+
+  goTop();
+}
+
+/* 演技モード設定 */
+
+function setup() {
+
+  active = false;
+  closeModal();
+
+  app.innerHTML = `
+    <h2 class="center">演技モード</h2>
+
+    <div class="panel center">
+
+      <h3>演技回数の上限</h3>
+
+      <div class="row">
+
+        ${[20,30,40].map(n=>`
+          <button
+            class="${limit===n?'selected':''}"
+            aria-pressed="${limit===n}" onclick="setLimit(${n})">
+            ${n}回<span class="small">${limit===n?"✓ 選択中":"未選択"}</span>
+          </button>
+        `).join("")}
+
+      </div>
+
+      <p class="small">
+        同じ上限で3回挑戦します。<br>
+        3回のうち最高得点が大会記録です。
+      </p>
+
+      <p>
+        最高記録：
+        <strong class="gold" data-record="c${limit}" data-unit="点">
+          ${records["c"+limit]}点
+        </strong>
+      </p>
+
+    </div>
+
+    <div class="stack">
+
+      <button class="primary"
+        onclick="start('contest')">
+        演技開始
+      </button>
+
+      <button onclick="showTitleScreen()">
+        タイトルへ
+      </button>
+
+    </div>`;
+
+  goTop();
+}
+
+function setLimit(n) {
+  limit = n;
+  setup();
+}
+
+/* ゲーム初期化 */
+
+function resetGame(s=0,c=0) {
+
+  score = s;
+  count = c;
+  height = 0;
+  combo = [];
+  doubleBonus = 0;
+  comboBonus = 0;
+  dice = null;
+  lastDice = null;
+  history = [];
+  status = "サイコロを振ってください";
+  active = true;
+}
+
+function start(m) {
+
+  closeModal();
+
+  mode = m;
+  challenge = 1;
+  results = [];
+  recordOutcome = "";
+
+  resetGame();
+  render();
+  goTop();
+}
+
+/* 出目の判定 */
+
+function calculate(i) {
+
+  const tech = dice[i];
+  const stability = dice[1-i];
+  const doubles = tech===stability;
+
+  const nextHeight = tech===6
+    ? Math.min(4,height+1) : height;
+
+  const required = nextHeight+1;
+  const safe = doubles || stability>=required;
+
+  const base = tech===6 && height<4
+    ? 0 : tech*(height+1);
+
+  let nextCombo = [...combo];
+
+  if (tech>=2 && tech<=5) {
+    nextCombo = [
+      ...new Set([...nextCombo,tech])
+    ];
+  }
+
+  const db = doubles ? 5 : 0;
+  const cb = nextCombo.length===4 ? 20 : 0;
+
+  return {
+    tech,
+    stability,
+    doubles,
+    nextHeight,
+    required,
+    safe,
+    base,
+    db,
+    cb,
+    nextCombo,
+    total: base+db+cb
+  };
+}
+
+/* プレイ画面 */
+
+function render() {
+
+  const currentDice = dice||lastDice||[1,1];
+
+  app.innerHTML = `
+
+    <div class="center">
+
+      <h2>竿燈 ～天まで届け！～</h2>
+
+      <p class="small">
+        ${mode==="endless"
+          ? "エンドレスモード"
+          : `演技モード ${limit}回・第${challenge}/3演技`}
+      </p>
+
+    </div>
+
+    <div class="stats">
+
+      <div class="stat">
+        <span class="small">得点</span>
+        <strong>${score}</strong>
+      </div>
+
+      <div class="stat">
+        <span class="small">演技回数</span>
+        <strong>
+          ${count}${mode==="contest"?"/"+limit:""}
+        </strong>
+      </div>
+
+      <div class="stat">
+        <span class="small">最高記録</span>
+        <strong data-record="${recordKey()}">${records[recordKey()]}</strong>
+      </div>
+
+    </div>
+
+    ${mode==="contest" ? `
+      <p class="small center">
+        ${[0,1,2].map(i=>
+          `第${i+1}演技：${results[i]??"－"}`
+        ).join("　")}
+      </p>` : ""}
+
+    ${kantou(height)}
+
+    <div class="row center">
+
+      <div>
+        継ぎ竹
+        <strong class="gold">${height}本</strong>
+      </div>
+
+      <div>
+        倍率
+        <strong class="gold">×${height+1}</strong>
+      </div>
+
+    </div>
+
+    <div class="panel">
+
+      <div class="row">
+
+        <span class="small">
+          四技ボーナス
+        </span>
+
+        <span class="small"
+          style="text-align:right">
+          ${combo.length}/4
+        </span>
+
+      </div>
+
+      <div class="combo">
+
+        ${[2,3,4,5].map(n=>`
+          <div class="tech
+            ${combo.includes(n)?"done":""}">
+            ${NAMES[n]}<small>${combo.includes(n)?"✓ 達成":"未達成"}</small>
+          </div>
+        `).join("")}
+
+      </div>
+
+      <p class="small">
+        ゾロ目 ＋${doubleBonus}点　
+        四技 ＋${comboBonus}点
+      </p>
+
+    </div>
+
+    <p class="center">${status}</p>
+
+    <div class="dice">
+
+      ${currentDice.map((n,i)=>{
+
+        const r = dice ? calculate(i) : null;
+
+        return `
+          <button class="die"
+            onclick="choose(${i})"
+            ${!dice||!active?"disabled":""}>
+
+            ${dieSVG(n)}
+
+            <span>
+              ${dice?NAMES[n]:"サイコロ"}
+            </span>
+
+            ${r ? `
+
+              <span class="small">
+                安定性 ${r.stability}／必要 ${r.required}
+              </span>
+
+              <span class="${r.safe?'safe':'risk'}">
+                ${r.safe
+                  ? (r.tech===6 && height<4
+                    ? `継ぎ竹＋1・＋${r.total}点`
+                    : `成功 ＋${r.total}点`)
+                  : "落下"}
+              </span>
+
+              <span class="small">
+                ${r.doubles?"ゾロ目！":""}
+                ${r.safe&&r.cb?" 四技達成！":""}
+              </span>
+
+            ` : ""}
+
+          </button>`;
+      }).join("")}
+
+    </div>
+
+    <div class="stack">
+
+      <button class="primary"
+        onclick="roll()"
+        ${dice||!active?"disabled":""}>
+        サイコロを振る
+      </button>
+
+      ${mode==="contest" ? `
+
+        <button onclick="finishPerformance()"
+          ${dice||!active?"disabled":""}>
+          演技終了
+        </button>
+
+      ` : ""}
+
+      <div class="row">
+
+        <button onclick="showHistory()">
+          演技履歴
+        </button>
+
+        <button onclick="confirmTitle()">
+          タイトルへ
+        </button>
+
+      </div>
+
+    </div>`;
+}
+
+/* サイコロを振る */
+
+function roll() {
+
+  if (!active||dice) return;
+
+  dice = [
+    1+Math.floor(Math.random()*6),
+    1+Math.floor(Math.random()*6)
+  ];
+
+  lastDice = [...dice];
+
+  status =
+    "技に使うサイコロを選んでください";
+
+  render();
+}
+
+/* 技の実行 */
+
+function choose(i) {
+
+  if (!active||!dice) return;
+
+  const r = calculate(i);
+
+  count++;
+  dice = null;
+
+  if (!r.safe) {
+
+    history.push(
+      `${count}回目：${NAMES[r.tech]}　落下`
+    );
+
+    fall();
+    return;
+  }
+
+  height = r.nextHeight;
+  score += r.total;
+  doubleBonus += r.db;
+  comboBonus += r.cb;
+  combo = r.cb ? [] : r.nextCombo;
+
+  history.push(
+    `${count}回目：${NAMES[r.tech]}　＋${r.total}点`
+    +(r.doubles?"　ゾロ目！":"")
+    +(r.cb?"　四技達成！":"")
+  );
+
+  status = r.cb
+    ? "四技達成！ ＋20点"
+    : r.doubles
+      ? "ゾロ目！ ＋5点"
+      : r.tech===6 && r.base===0
+        ? "継ぎ竹成功！"
+        : `${NAMES[r.tech]} 成功！`;
+
+  if (mode==="contest" && count>=limit) {
+
+    finishPerformance();
+    return;
+  }
+
+  render();
+}
+
+/* 落下 */
+
+function fall() {
+
+  active = false;
+
+  if (mode==="endless") {
+
+    const outcome = updateRecord("endless",score);
+
+    app.innerHTML = `
+
+      <h2 class="center danger">
+        竿燈落下！
+      </h2>
+
+      ${kantou(height,true)}
+
+      <div class="panel center">
+
+        <p>今回の得点</p>
+        <h1>${score}点</h1>
+        ${outcomeHTML(outcome)}
+
+        <p>演技回数：${count}回</p>
+        <p>最高記録：<span data-record="endless" data-unit="点">${records.endless}点</span></p>
+
+
+
+      </div>
+
+      ${screenshotNote}
+      <div class="stack">
+
+        <button class="primary"
+          onclick="restart(false)">
+          最初から挑戦
+        </button>
+
+        <button onclick="restart(true)">
+          途中から挑戦（${Math.floor(score/2)}点）
+        </button>
+
+        <button onclick="showHistory()">
+          演技履歴
+        </button>
+
+        <button onclick="showTitleScreen()">
+          タイトルへ
+        </button>
+
+      </div>`;
+
+    goTop();
+
+  } else {
+
+    score = 0;
+    combo = [];
+    doubleBonus = 0;
+    comboBonus = 0;
+
+    performanceResult(true);
+  }
+}
+
+/* 再挑戦 */
+
+function restart(carry) {
+
+  const s = carry ? Math.floor(score/2) : 0;
+  const c = carry ? count : 0;
+
+  resetGame(s,c);
+  render();
+  goTop();
+}
+
+/* 演技モード終了 */
+
+function finishPerformance() {
+
+  if (!active||dice||mode!=="contest") return;
+
+  active = false;
+
+  performanceResult(false);
+}
+
+function performanceResult(fallen) {
+
+  active = false;
+  results.push(score);
+
+  if (results.length===3) {
+
+    const best = Math.max(...results);
+
+    recordOutcome = updateRecord("c"+limit,best);
+  }
+
+  app.innerHTML = `
+
+    <h2 class="center ${fallen?'danger':''}">
+      ${fallen?"竿燈落下！":"演技終了！"}
+    </h2>
+
+    ${kantou(height,fallen)}
+
+    <div class="panel center">
+
+      <p>第${challenge}演技</p>
+
+      <h1>${score}点</h1>
+      ${outcomeHTML(recordOutcome)}
+
+      <p>演技回数：${count}回</p>
+
+      <p class="small">
+        ${fallen?"落下した演技は0点です。":""}
+      </p>
+
+      ${results.map((s,i)=>`
+        <p>第${i+1}演技：${s}点</p>
+      `).join("")}
+
+    </div>
+
+    ${screenshotNote}
+    <div class="stack">
+
+      <button class="primary"
+        onclick="nextPerformance()">
+        ${challenge<3?"次の演技へ":"大会結果へ"}
+      </button>
+
+      <button onclick="showHistory()">
+        演技履歴
+      </button>
+
+      <button onclick="confirmTitle()">
+        タイトルへ
+      </button>
+
+    </div>`;
+
+  goTop();
+}
+
+function nextPerformance() {
+
+  if (challenge<3) {
+
+    challenge++;
+
+    resetGame();
+    render();
+    goTop();
+
+  } else {
+
+    tournamentResult();
+  }
+}
+
+/* 大会結果 */
+
+function tournamentResult() {
+
+  const best = Math.max(...results);
+
+  app.innerHTML = `
+
+    <h2 class="center">大会結果</h2>
+
+    ${kantou(4)}
+
+    <div class="panel center">
+
+      ${results.map((s,i)=>`
+
+        <p>
+          第${i+1}演技：
+          <strong class="${s===best?'gold':''}">
+            ${s}点
+          </strong>
+        </p>
+
+      `).join("")}
+
+      <p class="small">大会得点</p>
+
+      <h1>${best}点</h1>
+      ${outcomeHTML(recordOutcome)}
+
+      <p>最高記録：<span data-record="c${limit}" data-unit="点">${records["c"+limit]}点</span></p>
+      ${screenshotNote}
+
+    </div>
+
+    <div class="stack">
+
+      <button class="primary"
+        onclick="start('contest')">
+        もう一度挑戦
+      </button>
+
+      <button onclick="setup()">
+        演技回数選択へ
+      </button>
+
+      <button onclick="showTitleScreen()">
+        タイトルへ
+      </button>
+
+    </div>`;
+
+  goTop();
+}
+
+/* 最高記録 */
+
+function showRecords() {
+
+  closeModal();
+
+  const labels = {
+    endless: "エンドレス",
+    c20: "演技モード 20回",
+    c30: "演技モード 30回",
+    c40: "演技モード 40回"
+  };
+
+  app.innerHTML = `
+
+    <h2 class="center">今回の最高記録</h2>
+
+    <div class="panel">
+
+      ${Object.keys(labels).map(k=>`
+
+        <div class="record">
+
+          <div class="small">
+            ${labels[k]}
+          </div>
+
+          <div class="recordline">
+
+            <strong data-record="${k}" data-unit="点">${records[k]}点</strong>
+
+          </div>
+
+        </div>
+
+      `).join("")}
+
+    </div>
+
+    <div class="stack">
+
+      ${memoryNote}
+      ${screenshotNote}
+      <button onclick="showTitleScreen()">
+        タイトルへ
+      </button>
+
+    </div>`;
+
+  goTop();
+}
+
+/* 演技履歴 */
+
+function showHistory() {
+  let shown=0;
+  showModal(`<div class="history-head"><h2>演技履歴</h2><button id="historyClose">閉じる</button></div>
+    <p class="small" id="historyCount"></p><div id="historyRows"></div>
+    <button id="historyMore">以前の履歴を50件表示</button>`);
+  const rows=document.getElementById('historyRows');
+  const more=document.getElementById('historyMore');
+  function appendPage() {
+    const end=Math.min(shown+50,history.length);
+    rows.insertAdjacentHTML('beforeend',history.slice(history.length-end,history.length-shown).reverse().map(s=>`<div class="history-item">${s}</div>`).join(''));
+    shown=end;
+    document.getElementById('historyCount').textContent=history.length?`全${history.length}件中 最新${shown}件を表示`:'まだ演技履歴はありません。';
+    more.hidden=shown>=history.length;
+  }
+  document.getElementById('historyClose').addEventListener('click',closeModal);
+  more.addEventListener('click',appendPage);
+  appendPage();
+}
+
+/* タイトル復帰確認・修正版 */
+
+function confirmTitle() {
+
+  showModal(`
+
+    <h2>タイトルへ戻りますか？</h2>
+
+    <p>現在の挑戦を終了します。</p>
+
+    <div class="stack">
+
+      <button class="primary"
+        id="returnTitleYes">
+        タイトルへ戻る
+      </button>
+
+      <button id="returnTitleNo">
+        キャンセル
+      </button>
+
+    </div>`);
+
+  document.getElementById("returnTitleYes")
+    .addEventListener("click",returnToTitle);
+
+  document.getElementById("returnTitleNo")
+    .addEventListener("click",closeModal);
+}
+
+function returnToTitle() {
+
+  active = false;
+  dice = null;
+
+  closeModal();
+  showTitleScreen();
+}
+
+/* 遊び方 */
+
+function rules() {
+
+  app.innerHTML = `
+
+    <h2 class="center">遊び方</h2>
+
+    <div class="panel">
+
+      <h3>基本ルール</h3>
+
+      <p>
+        2個のサイコロを振り、片方を技、
+        もう片方を安定性として使います。
+      </p>
+
+      <table>
+
+        <tr>
+          <th>出目</th>
+          <th>技</th>
+          <th>基本点</th>
+        </tr>
+
+        ${[1,2,3,4,5,6].map(n=>`
+
+          <tr>
+            <td>${n}</td>
+            <td>${NAMES[n]}</td>
+            <td>
+              ${n===6?"継ぎ竹追加":n+"点"}
+            </td>
+          </tr>
+
+        `).join("")}
+
+      </table>
+
+    </div>
+
+    <div class="panel">
+
+      <h3>継ぎ竹と安定性</h3>
+
+      <p>
+        継ぎ竹は最大4本。
+        本数が増えるほど倍率と必要安定性が
+        上昇します。
+      </p>
+
+      <table>
+
+        <tr>
+          <th>本数</th>
+          <th>倍率</th>
+          <th>必要安定性</th>
+        </tr>
+
+        ${[0,1,2,3,4].map(n=>`
+
+          <tr>
+            <td>${n}本</td>
+            <td>×${n+1}</td>
+            <td>${n+1}</td>
+          </tr>
+
+        `).join("")}
+
+      </table>
+
+      <p class="small">
+        継ぎ竹追加時は追加後の安定性で判定。
+        追加自体は0点。
+        既に4本の場合は30点。
+      </p>
+
+    </div>
+
+    <div class="panel">
+
+      <h3>ゾロ目ボーナス</h3>
+
+      <p>
+        必ず成功し、さらに＋5点。
+      </p>
+
+      <h3>四技ボーナス</h3>
+
+      <p>
+        肩・平手・額・腰を順不同で成功させると
+        ＋20点。何度でも獲得できます。
+      </p>
+
+      <p class="small">
+        ボーナスには倍率を掛けません。
+      </p>
+
+    </div>
+
+    <div class="panel">
+
+      <h3>エンドレスモード</h3>
+
+      <p>
+        回数無制限。
+        落下直前の得点が記録になります。
+        途中から挑戦すると得点を半分（切捨て）
+        にし、演技回数を引き継ぎます。
+      </p>
+
+      <h3>演技モード</h3>
+
+      <p>
+        20・30・40回の上限を選択。
+        3回挑戦し、最高得点を大会記録とします。
+        落下した演技は0点です。
+      </p>
+
+    </div>
+
+    ${ichigoNote}
+    <button onclick="showTitleScreen()">
+      タイトルへ
+    </button>`;
+
+  goTop();
+}
+
+/* ゲーム起動 */
+
+showTitleScreen();
+
+</script>
+</body>
+</html>
