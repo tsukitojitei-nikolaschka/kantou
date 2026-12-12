@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>竿燈 ～天まで届け！～ ver.5.1</title>
+<title>竿燈 ～天まで届け！～ ver.5.2</title>
 
 <style>
 :root {
@@ -240,8 +240,8 @@ button > span { display:block; }
 .history-head button { width:auto; }
 .tech small { display:block; font-size:10px; }
 
-/* ver.5.1: wide-screen layout; narrow screens retain the original flow. */
-@media (min-width: 760px) and (hover: hover), (min-width: 760px) and (min-height: 500px) {
+/* ver.5.2: wide-screen layout; narrow screens retain the original flow. */
+@media (min-width: 760px) and (hover: hover), (min-width: 760px) and (min-height: 500px), (min-width: 568px) and (orientation: landscape) and (pointer: coarse) {
   #app:has(> .wide-layout) { max-width: 920px; padding: 12px 20px; }
   .wide-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 20px; align-items: start; }
   .wide-layout > div { min-width: 0; }
@@ -253,7 +253,7 @@ button > span { display:block; }
   .play-layout .control-column > p { margin: 6px 0; }
   .title-layout .control-column > .panel { margin-bottom: 0; }
 }
-@media (min-width: 760px) and (hover: hover) and (max-height: 700px), (min-width: 760px) and (min-height: 500px) and (max-height: 700px) {
+@media (min-width: 760px) and (hover: hover) and (max-height: 700px), (min-width: 760px) and (min-height: 500px) and (max-height: 700px), (min-width: 568px) and (orientation: landscape) and (pointer: coarse) and (max-height: 700px) {
   #app:has(> .wide-layout) { padding-top: 6px; padding-bottom: 6px; }
   #app:has(> .wide-layout) > .center > h2, #app:has(> .wide-layout) > .center > p { margin: 4px 0; }
   #app:has(> .wide-layout) .stat { padding: 4px 3px; }
@@ -264,14 +264,14 @@ button > span { display:block; }
   .play-layout .stack button { padding: 6px; min-height: 38px; }
 }
 
-@media (min-width: 760px) and (hover: hover), (min-width: 760px) and (min-height: 500px) {
+@media (min-width: 760px) and (hover: hover), (min-width: 760px) and (min-height: 500px), (min-width: 568px) and (orientation: landscape) and (pointer: coarse) {
   .result-layout .control-column .panel p { margin: 5px 0; }
   .result-layout .control-column .panel h1 { margin: 5px 0; }
   .result-layout .control-column .stack { gap: 6px; }
   .result-layout .control-column .stack button { padding: 7px; }
   .result-layout .scene svg { max-height: 65vh; }
 }
-@media (min-width: 760px) and (hover: hover) and (max-height: 700px), (min-width: 760px) and (min-height: 500px) and (max-height: 700px) {
+@media (min-width: 760px) and (hover: hover) and (max-height: 700px), (min-width: 760px) and (min-height: 500px) and (max-height: 700px), (min-width: 568px) and (orientation: landscape) and (pointer: coarse) and (max-height: 700px) {
   .result-layout .control-column .panel { padding: 6px; margin: 4px 0; }
   .result-layout .control-column .panel p { margin: 3px 0; }
   .result-layout .control-column .stack { margin: 4px 0; gap: 4px; }
@@ -673,7 +673,7 @@ function showTitleScreen() {
       <h1>竿燈</h1>
       <h2>～天まで届け！～</h2>
 
-      <p class="small">ver.5.1</p>
+      <p class="small">ver.5.2</p>
 
     </div>
 
